@@ -9,6 +9,7 @@ import userIcon from "../../../assets/user.svg";
 import ConfirmationWindow from '../../Common/ConfirmationWindow/ConfirmationWindow';
 import SettingsItem from '../../Common/SettingsItem/SettingsItem';
 import { RootState, AppDispatch } from 'src/store/store';
+import { authServices } from 'src/app/authServices';
 
 const UserSettingsModal: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -21,6 +22,7 @@ const UserSettingsModal: React.FC = () => {
   const [showConfirmWindowDeleteImage, setDisplayConfirmDeleteImage] = useState(false);
   const [showConfirmWindowDeleteAcc, setDisplayConfirmDeleteAcc] = useState(false);
   const [profileError, setProfileError] = useState("");
+  const [accountNotice, setAccountNotice] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -53,7 +55,17 @@ const UserSettingsModal: React.FC = () => {
           { currentUser.email }
         </div>
         { profileError && <div role="alert">{ profileError }</div> }
+        { !currentUser.emailVerified && <div role="status">Verify your email before starting a conversation.</div> }
+        { accountNotice && <div role="status">{ accountNotice }</div> }
         <div className={ styles.buttonsContainer }>
+          { !currentUser.emailVerified && <SettingsItem title="Send verification email" onClick={ async () => {
+            const result = await authServices.auth.sendEmailVerification();
+            setAccountNotice(result.ok ? "Verification email sent." : "Could not send verification email.");
+          } } /> }
+          <SettingsItem title="Hide me from email search" onClick={ async () => {
+            const result = await authServices.auth.setDiscoverability(false);
+            setAccountNotice(result.ok ? "Your account is now hidden from email search." : "Could not update privacy preference.");
+          } } />
           <SettingsItem title="Toggle Theme (Light/Dark)" onClick={ () => {
             const current = document.documentElement.getAttribute('data-theme');
             const next = current === 'light' ? 'dark' : 'light';

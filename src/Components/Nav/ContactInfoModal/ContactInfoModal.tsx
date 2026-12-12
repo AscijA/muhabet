@@ -33,7 +33,7 @@ const ContactInfoModal: React.FC<ContactInfoModalProps> = (props) => {
     ? userIcon
     : (currentChat?.contact?.profilePic || userIcon);
 
-  const chatStatusBlock = me?.blockStatus ?? false;
+  const chatStatusBlock = (chatFull?.blockedBy || []).includes(currentUser.uid) || me?.blockStatus === true;
 
   const blockButtonText = chatStatusBlock ? "Unblock User" : "Block User";
   const confirmBlockTitle = chatStatusBlock

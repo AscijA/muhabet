@@ -15,6 +15,7 @@ export class InMemoryConversationRepository implements ConversationRepository {
   updateParticipants = async (conversationId: string, participants: ConversationParticipant[]) => {
     updateE2EParticipants(conversationId, participants);
   };
+  setBlocked = async (_conversationId: string, _userId: string, _blocked: boolean) => undefined;
   anonymizeUser = async (_userId: string) => undefined;
   sendMessage = async (conversationId: string, message: Message) => { addE2EMessage(conversationId, message); };
   updateMessage = async (conversationId: string, messageId: string, changes: Partial<Message>) => {

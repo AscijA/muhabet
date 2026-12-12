@@ -4,10 +4,8 @@ import { ConversationSubscriptionCoordinator } from "src/application/conversatio
 import { ConversationRepository } from "src/domain/conversations/ConversationRepository";
 import { UserDirectoryRepository } from "src/domain/identity/UserDirectoryRepository";
 import { ProfileRepository } from "src/domain/profiles/ProfileRepository";
-import { cloudFunctions, db, storage } from "src/Firebase/chat";
-import { CallableUserDirectoryRepository } from "src/infrastructure/firebase/CallableUserDirectoryRepository";
-import { FirestoreConversationRepository } from "src/infrastructure/firebase/FirestoreConversationRepository";
-import { FirebaseProfileRepository } from "src/infrastructure/firebase/FirebaseProfileRepository";
+import { HttpUserDirectoryRepository } from "src/infrastructure/backend/HttpUserDirectoryRepository";
+import { HttpConversationRepository } from "src/infrastructure/backend/HttpConversationRepository";
 import { InMemoryConversationRepository } from "src/infrastructure/testing/InMemoryConversationRepository";
 import { InMemoryProfileRepository } from "src/infrastructure/testing/InMemoryProfileRepository";
 import { InMemoryUserDirectoryRepository } from "src/infrastructure/testing/InMemoryUserDirectoryRepository";
@@ -20,14 +18,14 @@ type ChatServices = {
 
 const services: ChatServices = import.meta.env.VITE_E2E === "true"
   ? {
-      conversations: new InMemoryConversationRepository(),
+      conversations: new HttpConversationRepository(),
       profiles: new InMemoryProfileRepository(),
       userDirectory: new InMemoryUserDirectoryRepository(),
     }
   : {
-      conversations: new FirestoreConversationRepository(db),
-      profiles: new FirebaseProfileRepository(storage),
-      userDirectory: new CallableUserDirectoryRepository(cloudFunctions),
+      conversations: new InMemoryConversationRepository(),
+      profiles: new InMemoryProfileRepository(),
+      userDirectory: new HttpUserDirectoryRepository(),
     };
 
 export const chatServices = services;

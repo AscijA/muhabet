@@ -7,6 +7,7 @@ export interface ConversationRepository {
   getMessagePage(conversationId: ConversationId, before?: number, pageSize?: number): Promise<Message[]>;
   create(participants: ConversationParticipant[]): Promise<ConversationId>;
   updateParticipants(conversationId: ConversationId, participants: ConversationParticipant[]): Promise<void>;
+  setBlocked(conversationId: ConversationId, userId: UserId, blocked: boolean): Promise<void>;
   anonymizeUser(userId: UserId): Promise<void>;
   sendMessage(conversationId: ConversationId, message: Message): Promise<void>;
   updateMessage(conversationId: ConversationId, messageId: MessageId, changes: Partial<Message>): Promise<void>;

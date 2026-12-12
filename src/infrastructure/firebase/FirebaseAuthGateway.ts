@@ -4,6 +4,7 @@ import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
@@ -57,6 +58,17 @@ export class FirebaseAuthGateway implements AuthGateway {
 
   sendPasswordReset = async (email: string): Promise<AuthResult<void>> => {
     try { await sendPasswordResetEmail(this.auth, email); return { ok: true, value: undefined }; }
+    catch (error) { return { ok: false, reason: toFailure(error) }; }
+  };
+
+  sendEmailVerification = async (): Promise<AuthResult<void>> => {
+    if (!this.auth.currentUser) return { ok: false, reason: "user-not-found" };
+    try { await sendEmailVerification(this.auth.currentUser); return { ok: true, value: undefined }; }
+    catch (error) { return { ok: false, reason: toFailure(error) }; }
+  };
+
+  setDiscoverability = async (discoverable: boolean): Promise<AuthResult<void>> => {
+    try { await httpsCallable(this.functions, "setDiscoverability")({ discoverable }); return { ok: true, value: undefined }; }
     catch (error) { return { ok: false, reason: toFailure(error) }; }
   };
 

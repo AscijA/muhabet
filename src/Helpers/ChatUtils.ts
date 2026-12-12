@@ -19,10 +19,19 @@ export const handleChatStatus = (
   const conversation = chat.entities[chat.selectedConversationId];
   if (!conversation?.participants) return;
   const participants = conversation.participants.map(participant => {
-    if (participant.userID !== currentUser.uid) return participant;
-    if (type === "delete") return { ...participant, deleteStatus: !participant.deleteStatus };
-    return { ...participant, blockStatus: !participant.blockStatus };
+    if (participant.userID !== currentUser.uid || type !== "delete") return participant;
+    return { ...participant, deleteStatus: !participant.deleteStatus };
   });
+  if (type === "block") {
+    const blocked = !(conversation.blockedBy || []).includes(currentUser.uid);
+    chatServices.conversations.setBlocked(conversation.id, currentUser.uid, blocked).then(() => {
+      dispatch(updateChatByID({ ...conversation, blockedBy: blocked
+        ? [...(conversation.blockedBy || []), currentUser.uid]
+        : (conversation.blockedBy || []).filter(id => id !== currentUser.uid) }));
+      closeContactInfo?.();
+    }).catch(error => console.error("Error updating conversation:", error));
+    return;
+  }
   chatServices.conversations.updateParticipants(conversation.id, participants).then(() => {
     dispatch(updateChatByID({ ...conversation, participants }));
     closeContactInfo?.();

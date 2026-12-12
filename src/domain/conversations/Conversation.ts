@@ -21,6 +21,8 @@ export type Conversation = {
   chatId?: ConversationId;
   participants: ConversationParticipant[];
   participantIDs: UserId[];
+  /** IDs of participants who have stopped this conversation. */
+  blockedBy?: UserId[];
   lastMessageStatus?: { status: MessageStatus; userID: UserId };
   messages: Message[];
   lastModified: number | string;

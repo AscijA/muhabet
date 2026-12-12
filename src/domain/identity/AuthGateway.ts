@@ -18,6 +18,8 @@ export interface AuthGateway {
   signIn(email: string, password: string): Promise<AuthResult<AuthenticatedUser>>;
   register(email: string, password: string): Promise<AuthResult<AuthenticatedUser>>;
   sendPasswordReset(email: string): Promise<AuthResult<void>>;
+  sendEmailVerification(): Promise<AuthResult<void>>;
+  setDiscoverability(discoverable: boolean): Promise<AuthResult<void>>;
   signOut(): Promise<AuthResult<void>>;
   deleteAccount(): Promise<AuthResult<void>>;
 }

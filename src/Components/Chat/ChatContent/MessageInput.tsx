@@ -44,6 +44,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
 
   const me = currentChatFull.participants?.find(p => p.userID === currentUser.uid);
   const other = currentChatFull.participants?.find(p => p.userID !== currentUser.uid);
+  const blockedBy = currentChatFull.blockedBy || [];
 
   const ownBlock = (
     <>
@@ -67,8 +68,8 @@ const MessageInput: React.FC<MessageInputProps> = ({
     </div>
   );
 
-  if (me?.blockStatus) return ownBlock;
-  if (other?.blockStatus) return otherBlock;
+  if (blockedBy.includes(currentUser.uid) || me?.blockStatus) return ownBlock;
+  if (blockedBy.some(id => id !== currentUser.uid) || other?.blockStatus) return otherBlock;
 
   let replyEditContent: string | null = null;
   if (replyEditId) {
@@ -89,6 +90,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
         ) }
         <textarea
           placeholder="Type a message"
+          maxLength={4000}
           value={ message.content || "" }
           onChange={ handleChangeMessage }
           onKeyDown={ handleEnter }

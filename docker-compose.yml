@@ -1,0 +1,30 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: muhabet
+      POSTGRES_USER: muhabet
+      POSTGRES_PASSWORD: muhabet
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muhabet -d muhabet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    image: node:22-alpine
+    working_dir: /app/server
+    command: sh -c "npm ci && npm run start"
+    volumes:
+      - ./:/app
+    environment:
+      DATABASE_URL: postgres://muhabet:muhabet@database:5432/muhabet
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment}
+      WEB_ORIGIN: http://localhost:3000
+    ports: ["4000:4000"]
+    depends_on:
+      database:
+        condition: service_healthy
+volumes:
+  postgres-data:

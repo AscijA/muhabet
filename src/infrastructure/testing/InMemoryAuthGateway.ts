@@ -29,6 +29,9 @@ export class InMemoryAuthGateway implements AuthGateway {
   sendPasswordReset = async (email: string): Promise<AuthResult<void>> =>
     email.includes("@") ? { ok: true, value: undefined } : { ok: false, reason: "invalid-email" };
 
+  sendEmailVerification = async (): Promise<AuthResult<void>> => ({ ok: true, value: undefined });
+  setDiscoverability = async (_discoverable: boolean): Promise<AuthResult<void>> => ({ ok: true, value: undefined });
+
   signOut = async (): Promise<AuthResult<void>> => {
     localStorage.removeItem(E2E_SESSION_KEY);
     this.observers.forEach(observer => observer(null));
